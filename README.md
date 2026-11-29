@@ -136,7 +136,7 @@ The parameters of LaTeX for two columns are used as they are: `\columnsep`, `\co
 ## Requirements
 
 * LaTeX 2025-06-01 or later
-* Tested with TeX Live 2026 (LaTeX2e 2026-11-01). The package redefines internal macros of the output routine of LaTeX; they are listed at the top of `ncolumn.sty`.
+* Tested with TeX Live 2025 (frozen: LaTeX2e 2025-11-01) and TeX Live 2026 (LaTeX2e 2026-11-01). The package redefines internal macros of the output routine of LaTeX; they are listed at the top of `ncolumn.sty`.
 
 ## Installation
 
@@ -167,8 +167,10 @@ stfloats gives a warning only, as jlreq loads it with LuaLaTeX; ncolumn replaces
 * `NCOL-RESULT OK`: the state of the package for each page is the one that the test expects (the heights that are reserved at the top and at the bottom of each column, the spanning material, and the first and the last mark of each column), and every footnote text is on the page of its mark (see `test-common.tex`);
 * `test-twocolumn`: every page is the same, pixel by pixel, with ncolumn and with `\twocolumn` of the LaTeX kernel (needs `pdftoppm`);
 * `test-tcbpagefootnote`, `test-tcbnestbreak`: every footnote text also has the width of the footnotes of the page, and no footnote is split or held over. These tests take the two packages from `../tcbpagefootnote` and `../tcbnestbreak` (`make test TPF=<directory> TNB=<directory>` for other places) and are skipped if they are not there;
-* `test-algorithmlite`: each algorithm is as wide as the columns it spans. This test is skipped if the TeX Live does not have the algorithmlite package;
+* `test-algorithmlite`: each algorithm is as wide as the columns it spans;
 * `test-errors`: the expected error message.
+
+Two packages are taken from a directory if the TeX Live does not have them (TeX Live 2025): algorithmlite from `../algorithmlite` (`ALGLITE=<directory>`) for `test-algorithmlite`, and pxpgftate from `../pxpgftate` (`PXPGFTATE=<directory>`) for `test-tcbpagefootnote` in tate with pLaTeX and upLaTeX. The tests that need a package are skipped if it is in neither place.
 
 | Test | Engines | What it covers |
 |---|---|---|

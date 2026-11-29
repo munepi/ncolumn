@@ -42,7 +42,12 @@
 \expandafter\usepackage\expandafter[\NCOLopt]{ncolumn}
 \usepackage{tcbpagefootnote}
 \tcbuselibrary{breakable}
-\ifdefined\ptexversion \ifdefined\tate \usepackage{pxpgftate}\fi \fi
+%% In tate with pLaTeX and upLaTeX, the pxpgftate package is loaded:
+%% without it, tcolorbox draws its boxes sideways.
+\ifdefined\ptexversion
+  \IfClassLoadedTF{tarticle}{\usepackage{pxpgftate}}{%
+    \IfClassLoadedTF{utarticle}{\usepackage{pxpgftate}}{}}
+\fi
 \input{test-common}
 %% No stretch or shrink above the footnotes: a column that needs the
 %% shrink is overfull by the depth of its last line (LaTeX kernel).

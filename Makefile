@@ -20,6 +20,17 @@ TNB ?= ../tcbnestbreak
 HASTPF := $(wildcard $(TPF)/tcbpagefootnote.sty)
 HASTNB := $(wildcard $(TNB)/tcbnestbreak.sty)
 
+## The pxpgftate package for the tests in tate with pLaTeX and upLaTeX
+## that use tcolorbox (test-tcbpagefootnote-tate-*platex), used if the
+## TeX Live does not have it (TeX Live 2025); these tests are skipped
+## if it is in neither place.
+PXPGFTATE ?= ../pxpgftate
+
+## The algorithmlite package for test-algorithmlite.tex, used if the
+## TeX Live does not have it (TeX Live 2025); these tests are skipped
+## if it is in neither place.
+ALGLITE ?= ../algorithmlite
+
 .PHONY: ctanzip
 ctanzip: ncolumn.zip ## Archive for CTAN upload
 ncolumn.zip: clean $(DOCS)
@@ -63,11 +74,14 @@ ncolumn.pdf: ncolumn.tex ncolumn.sty
 ##    packages
 ##  * ALGL: test-algorithmlite.tex (the algorithm float of the
 ##    algorithmlite package, as an example of a float of another
-##    package): as TESTS; skipped if the TeX Live does not have the
-##    package
+##    package): as TESTS
 ##  * test-errors-*: the expected error message
 ## A test is "<engine>:<jobname>:<input>".  The output of the engine and
 ## of (x)dvipdfmx is kept in <jobname>.term.
+## $(TPF), $(TNB), $(PXPGFTATE) and $(ALGLITE) are put into TEXINPUTS
+## only for the tests that need them: a directory with files of the
+## same names (as test-common.tex) must not be searched by the other
+## tests.
 TESTS := \
   pdflatex:test-basic-pdflatex:'\input test-basic' \
   xelatex:test-basic-xelatex:'\input test-basic' \
@@ -184,64 +198,77 @@ ERRORS := \
   package:"redefines the same parts" \
   columns:"can only be set in the preamble"
 
-## Choose the TeX Live
+## Choose the TeX Live, and find pxpgftate: $$pxp is "kpse" if the TeX
+## Live has it, the directory $(PXPGFTATE) if it is there, else empty;
+## $$algl is the same for algorithmlite
 SETUP = \
   $(if $(TEXBIN),export PATH="$(TEXBIN):$$PATH";) \
-  echo "== `pdflatex --version | head -1`"
+  echo "== `pdflatex --version | head -1`"; \
+  if kpsewhich pxpgftate.sty >/dev/null 2>&1; then pxp=kpse; \
+  elif [ -f $(PXPGFTATE)/pxpgftate.sty ]; then pxp=$(PXPGFTATE); \
+  else pxp=; fi; \
+  if kpsewhich algorithmlite.sty >/dev/null 2>&1; then algl=kpse; \
+  elif [ -f $(ALGLITE)/algorithmlite.sty ]; then algl=$(ALGLITE); \
+  else algl=; fi
 
 ## Compile $$in with $$eng as $$job, again while the log asks for it
 ## (+ (x)dvipdfmx), and check for errors.  max_print_line: the lines
-## of the log are not broken (see test-common.tex).  $$texenv: more of
-## the environment (TCBENV).
+## of the log are not broken (see test-common.tex).  The tests of
+## TCBPF and TCBNB take the two packages from $(TPF) and $(TNB)
+## (tcbpagefootnote.lua as well).  A test in tate with pTeX that uses
+## tcolorbox is skipped ($$skip) without pxpgftate, a test with
+## algorithmlite without it.
 RUN = \
+  skip=; ti=.; pre=; \
+  case $$job in test-tcbpagefootnote-*|test-tcbnestbreak-*) \
+    ti="$$ti:$(TPF):$(TNB)"; pre="LUAINPUTS=$(TPF):$$LUAINPUTS";; \
+  esac; \
+  case $$job in test-tcbpagefootnote-tate-*platex) \
+    case "$$pxp" in "") skip=pxpgftate;; kpse) ;; *) ti="$$ti:$$pxp";; esac;; \
+  esac; \
+  case $$job in test-algorithmlite-*) \
+    case "$$algl" in "") skip=algorithmlite;; kpse) ;; *) ti="$$ti:$$algl";; esac;; \
+  esac; \
+  if [ -n "$$skip" ]; then echo "   skipped: no $$skip.sty"; else \
   rm -f $$job.aux $$job.dvi $$job.xdv $$job.pdf; \
   opt=; if [ $$eng = xelatex ]; then opt=-no-pdf; fi; \
   n=0; while :; do \
     n=`expr $$n + 1`; \
-    env max_print_line=1000 $$texenv $$eng $$opt -interaction=nonstopmode -jobname=$$job "$$in" >$$job.term 2>&1 || true; \
+    env max_print_line=1000 TEXINPUTS="$$ti:$$TEXINPUTS" $$pre $$eng $$opt -interaction=nonstopmode -jobname=$$job "$$in" >$$job.term 2>&1 || true; \
     grep -q 'Rerun to get' $$job.log || break; \
     [ $$n -lt $(MAXRUNS) ] || break; \
   done; \
   if [ -f $$job.dvi ]; then dvipdfmx $$job.dvi >>$$job.term 2>&1; fi; \
   if [ -f $$job.xdv ]; then xdvipdfmx $$job.xdv >>$$job.term 2>&1; fi; \
-  if grep -q '^!' $$job.log; then echo "NG: error in $$job.log"; exit 1; fi
+  if grep -q '^!' $$job.log; then echo "NG: error in $$job.log"; exit 1; fi; \
+  fi
 
 ## Check the result of test-common.tex in $$job.log
 RESULT = \
+  if [ -z "$$skip" ]; then \
   if grep -q '^NCOL-.* NG' $$job.log; then grep '^NCOL-.* NG' $$job.log; exit 1; fi; \
   grep -q '^NCOL-RESULT OK' $$job.log || \
     { echo "NG: no NCOL-RESULT OK in $$job.log"; exit 1; }; \
   if grep 'ncolumn Warning' $$job.log | grep -v "'stfloats'"; then \
-    echo "NG: ncolumn warning in $$job.log"; exit 1; fi
-
-## The tests of TCBPF and TCBNB take the two packages from $(TPF) and
-## $(TNB) (tcbpagefootnote.lua as well)
-TCBENV = TEXINPUTS=.:$(TPF):$(TNB):$$TEXINPUTS LUAINPUTS=$(TPF):$$LUAINPUTS
+    echo "NG: ncolumn warning in $$job.log"; exit 1; fi; \
+  fi
 
 ## Check $$job.log of a test of TCBPF or TCBNB
 TCBRESULT = \
+  if [ -z "$$skip" ]; then \
   if grep -q 'Overfull .vbox' $$job.log; then \
     echo "NG: overfull \\vbox in $$job.log"; exit 1; fi; \
   if grep -q '^% split' $$job.log; then \
     echo "NG: a footnote is split or held over in $$job.log"; exit 1; fi; \
   if grep -q 'tcbpagefootnote Warning\|tcbnestbreak Warning' $$job.log; then \
-    echo "NG: warning in $$job.log"; exit 1; fi
+    echo "NG: warning in $$job.log"; exit 1; fi; \
+  fi
 
 .PHONY: test
 test:
 	@set -e; \
 	$(SETUP); \
-	texenv=; \
-	for t in $(TESTS); do \
-	  eng=$${t%%:*}; rest=$${t#*:}; job=$${rest%%:*}; in=$${rest#*:}; \
-	  echo "== $$eng $$job"; \
-	  $(RUN); \
-	  $(RESULT); \
-	done; \
-	algl=1; kpsewhich algorithmlite.sty >/dev/null || \
-	  { algl=; echo "== skipped: test-algorithmlite (no algorithmlite.sty)"; }; \
-	for t in $(ALGL); do \
-	  [ -n "$$algl" ] || break; \
+	for t in $(TESTS) $(ALGL); do \
 	  eng=$${t%%:*}; rest=$${t#*:}; job=$${rest%%:*}; in=$${rest#*:}; \
 	  echo "== $$eng $$job"; \
 	  $(RUN); \
@@ -249,7 +276,6 @@ test:
 	done; \
 	$(if $(HASTPF),,echo "== skipped: test-tcbpagefootnote and test-tcbnestbreak (no $(TPF)/tcbpagefootnote.sty)";) \
 	$(if $(HASTPF),$(if $(HASTNB),,echo "== skipped: test-tcbnestbreak (no $(TNB)/tcbnestbreak.sty)";)) \
-	texenv="$(TCBENV)"; \
 	for t in $(if $(HASTPF),$(TCBPF) $(if $(HASTNB),$(TCBNB))); do \
 	  eng=$${t%%:*}; rest=$${t#*:}; job=$${rest%%:*}; in=$${rest#*:}; \
 	  echo "== $$eng $$job"; \
@@ -257,7 +283,6 @@ test:
 	  $(RESULT); \
 	  $(TCBRESULT); \
 	done; \
-	texenv=; \
 	for t in $(TWOCOLUMN); do \
 	  eng=$${t%%:*}; rest=$${t#*:}; on=$${rest%%:*}; input=$${rest#*:}; \
 	  echo "== $$eng $$on"; \
