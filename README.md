@@ -101,8 +101,8 @@ With three or more columns, a `\marginpar` goes to the nearer margin: to the mar
 
 A tcolorbox with `breakable` is broken across columns as it is across pages. Two packages for tcolorbox are tested with ncolumn:
 
-* tcbpagefootnote (v1.4 or later): with the key `page footnote`, the footnotes of a box are footnotes of the text. `footnotes` puts them as it puts the others, for each part of a box that is broken across columns, and in a tagged PDF too.
-* tcbnestbreak (v0.2): breakable boxes inside a breakable box are broken across columns as well.
+* tcbpagefootnote (v1.5 or later): with the key `page footnote`, the footnotes of a box are footnotes of the text. `footnotes` puts them as it puts the others, for each part of a box that is broken across columns, and in a tagged PDF too.
+* tcbnestbreak (v0.4): breakable boxes inside a breakable box are broken across columns as well.
 
 A box in spanning material cannot have footnotes of the text (see Limitations).
 
