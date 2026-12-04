@@ -71,7 +71,9 @@ ncolumn.pdf: ncolumn.tex ncolumn.sty
 ##    every footnote text has the width of the footnotes of the page,
 ##    and there is no overfull \vbox, no "% split" of \tracingpages (a
 ##    footnote that is split or held over) and no warning of the two
-##    packages
+##    packages.  test-tcbpagefootnote-order.tex is run with ncolumn
+##    loaded before tcbpagefootnote and after it; it needs
+##    tcbpagefootnote v1.8 or later
 ##  * ALGL: test-algorithmlite.tex (the algorithm float of the
 ##    algorithmlite package, as an example of a float of another
 ##    package): as TESTS
@@ -174,7 +176,16 @@ TCBPF := \
   lualatex:test-tcbpagefootnote-tagging-span-lualatex:'\def\NCOLtagging{}\def\NCOLopt{columns=3,footnotes=span}\input test-tcbpagefootnote' \
   platex:test-tcbpagefootnote-tate-platex:'\def\CLS{tarticle}\input test-tcbpagefootnote' \
   uplatex:test-tcbpagefootnote-tate-uplatex:'\def\CLS{utarticle}\input test-tcbpagefootnote' \
-  lualatex:test-tcbpagefootnote-tate-lualatex:'\def\CLS{ltjtarticle}\input test-tcbpagefootnote'
+  lualatex:test-tcbpagefootnote-tate-lualatex:'\def\CLS{ltjtarticle}\input test-tcbpagefootnote' \
+  pdflatex:test-tcbpagefootnote-order-pdflatex:'\input test-tcbpagefootnote-order' \
+  lualatex:test-tcbpagefootnote-order-lualatex:'\input test-tcbpagefootnote-order' \
+  pdflatex:test-tcbpagefootnote-order-first-pdflatex:'\def\NCOLtpffirst{}\input test-tcbpagefootnote-order' \
+  xelatex:test-tcbpagefootnote-order-first-xelatex:'\def\NCOLtpffirst{}\input test-tcbpagefootnote-order' \
+  lualatex:test-tcbpagefootnote-order-first-lualatex:'\def\NCOLtpffirst{}\input test-tcbpagefootnote-order' \
+  platex:test-tcbpagefootnote-order-first-platex:'\def\NCOLtpffirst{}\input test-tcbpagefootnote-order' \
+  uplatex:test-tcbpagefootnote-order-first-uplatex:'\def\NCOLtpffirst{}\input test-tcbpagefootnote-order' \
+  pdflatex:test-tcbpagefootnote-order-first-tagging-pdflatex:'\def\NCOLtagging{}\def\NCOLtpffirst{}\input test-tcbpagefootnote-order' \
+  lualatex:test-tcbpagefootnote-order-first-tagging-lualatex:'\def\NCOLtagging{}\def\NCOLtpffirst{}\input test-tcbpagefootnote-order'
 
 TCBNB := \
   pdflatex:test-tcbnestbreak-pdflatex:'\input test-tcbnestbreak' \

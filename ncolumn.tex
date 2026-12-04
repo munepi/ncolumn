@@ -9,7 +9,7 @@
 \usepackage{xcolor}
 \usepackage{ncolumn}
 \usepackage[colorlinks, allcolors=blue!50!black]{hyperref}
-\newcommand*\ncolversion{v0.3 (2026/11/24)}
+\newcommand*\ncolversion{v0.4 (2026/12/04)}
 \newcommand*\cs[1]{\texttt{\char`\\#1}}
 \newcommand*\pkg[1]{\textsf{#1}}
 \newcommand*\key[1]{\texttt{#1}}
@@ -215,7 +215,11 @@ is across pages.  Two packages for \pkg{tcolorbox} are tested with
   box are broken across columns as well.
 \end{itemize}
 A box in spanning material cannot have footnotes of the text (see
-section~\ref{sec:limitations}).
+section~\ref{sec:limitations}).  In a document with
+\verb|\tcbset{page footnote}|, \pkg{tcbpagefootnote} (v1.8 or later)
+does not give the key to such a box, and its footnotes are footnotes
+of the box.  \pkg{ncolumn} and \pkg{tcbpagefootnote} can be loaded in
+either order.
 
 \subsection{Options and parameters}
 
@@ -386,6 +390,11 @@ with two columns, every page is the same, pixel by pixel, as with
 \texttt{test-tcbpagefootnote.tex} and \texttt{test-tcbnestbreak.tex}
 also check that every footnote text has the width of the footnotes of
 the page and that no footnote is split or held over.
+\texttt{test-tcbpagefootnote-order.tex} has
+\verb|\tcbset{page footnote}| for the whole document and is compiled
+with \pkg{ncolumn} loaded before \pkg{tcbpagefootnote} and after it:
+the boxes in floats and in a \cs{spanblock*} have to have footnotes of
+the box.  It needs \pkg{tcbpagefootnote} v1.8 or later.
 \texttt{test-algorithmlite.tex} checks a float of another package,
 the algorithms of \pkg{algorithmlite}: each of them has to be as wide
 as the columns it spans.
@@ -410,6 +419,12 @@ tests.
   lower than \cs{dbltextfloatsep}, e.g.\@ a single line.  Tested with
   \pkg{algorithmlite}, as an example of the starred floats of other
   packages.
+\item[v0.4 (2026/12/04)] With \pkg{tcbpagefootnote} (v1.8) loaded
+  before \pkg{ncolumn} and \verb|\tcbset{page footnote}| for the whole
+  document, a box in a float or in other spanning material lost its
+  footnote texts: \pkg{tcbpagefootnote} did not see that a footnote
+  text cannot get from there to the page.  The two packages can now be
+  loaded in either order.
 \end{description}
 
 \section{License}

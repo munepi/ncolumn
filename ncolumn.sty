@@ -55,7 +55,7 @@
 %%
 \NeedsTeXFormat{LaTeX2e}[2025-06-01]
 \ProvidesExplPackage{ncolumn}
-  {2026/11/24}{0.3}{N columns in the way of twocolumn}
+  {2026/12/04}{0.4}{N columns in the way of twocolumn}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %% 1. Keys and state
@@ -1543,6 +1543,14 @@
       }
   }
 \AddToHook { begindocument / before } { \__ncol_install: }
+%% \@footnotetext is wrapped at the end of \begin{document}, after the
+%% packages that define it in \begin{document} (hyperref).
+%% The tcbpagefootnote package takes the \@footnotetext of the document
+%% in the same hook, to see whether a box is in an environment that
+%% has its own: it has to take the one that is put here, also if it is
+%% loaded before this package.
+\DeclareHookRule { begindocument / end } { ncolumn } { before }
+  { tcbpagefootnote }
 \AddToHook { begindocument / end }
   {
     \cs_set_eq:NN \__ncol_orig_footnotetext:n \@footnotetext

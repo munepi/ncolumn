@@ -104,7 +104,7 @@ A tcolorbox with `breakable` is broken across columns as it is across pages. Two
 * tcbpagefootnote (v1.5 or later): with the key `page footnote`, the footnotes of a box are footnotes of the text. `footnotes` puts them as it puts the others, for each part of a box that is broken across columns, and in a tagged PDF too.
 * tcbnestbreak (v0.4): breakable boxes inside a breakable box are broken across columns as well.
 
-A box in spanning material cannot have footnotes of the text (see Limitations).
+A box in spanning material cannot have footnotes of the text (see Limitations). In a document with `\tcbset{page footnote}`, tcbpagefootnote (v1.8 or later) does not give the key to such a box, and its footnotes are footnotes of the box. ncolumn and tcbpagefootnote can be loaded in either order.
 
 ### Options
 
@@ -166,7 +166,7 @@ stfloats gives a warning only, as jlreq loads it with LuaLaTeX; ncolumn replaces
 * no error and, after the last run, no warning of ncolumn;
 * `NCOL-RESULT OK`: the state of the package for each page is the one that the test expects (the heights that are reserved at the top and at the bottom of each column, the spanning material, and the first and the last mark of each column), and every footnote text is on the page of its mark (see `test-common.tex`);
 * `test-twocolumn`: every page is the same, pixel by pixel, with ncolumn and with `\twocolumn` of the LaTeX kernel (needs `pdftoppm`);
-* `test-tcbpagefootnote`, `test-tcbnestbreak`: every footnote text also has the width of the footnotes of the page, and no footnote is split or held over. These tests take the two packages from `../tcbpagefootnote` and `../tcbnestbreak` (`make test TPF=<directory> TNB=<directory>` for other places) and are skipped if they are not there;
+* `test-tcbpagefootnote`, `test-tcbnestbreak`: every footnote text also has the width of the footnotes of the page, and no footnote is split or held over. These tests take the two packages from `../tcbpagefootnote` and `../tcbnestbreak` (`make test TPF=<directory> TNB=<directory>` for other places) and are skipped if they are not there. `test-tcbpagefootnote-order` needs tcbpagefootnote v1.8 or later;
 * `test-algorithmlite`: each algorithm is as wide as the columns it spans;
 * `test-errors`: the expected error message.
 
@@ -187,6 +187,7 @@ Two packages are taken from a directory if the TeX Live does not have them (TeX 
 | `test-tcolorbox.tex` | pdflatex, lualatex | tcolorbox with `breakable` across columns and pages, in a spanning float and in a `\spanblock`; float (`[H]`), caption, hyperref, `\DocumentMetadata` |
 | `test-algorithmlite.tex` | all five | a float of another package: `algorithm*` of algorithmlite across all columns at the top and at the bottom, across two columns with `span` and `at`; `algorithm` in a column, floating and with `[H]`; `\listofalgorithms` |
 | `test-tcbpagefootnote.tex` | all five; each value of `footnotes`; pdflatex and lualatex with tagging; platex, uplatex and lualatex in tate | tcbpagefootnote: `page footnote` in a box that is not broken, in breakable boxes that are broken across columns and pages, and a box in a `\spanblock` |
+| `test-tcbpagefootnote-order.tex` | pdflatex, lualatex; all five with tcbpagefootnote loaded before ncolumn, pdflatex and lualatex also with tagging | tcbpagefootnote with `\tcbset{page footnote}`: boxes on the page have footnotes of the text; a box in a `figure*`, in a `figure` and in a `\spanblock*` has footnotes of the box |
 | `test-tcbnestbreak.tex` | pdflatex, lualatex, uplatex; each value of `footnotes` | tcbnestbreak: breakable boxes inside a breakable box, three deep, across columns and pages, with `page footnote` |
 | `test-twocolumn.tex` | all five | two columns: the same pages as `\twocolumn` of the LaTeX kernel |
 | `test-errors.tex` | pdflatex | the errors of the package |
